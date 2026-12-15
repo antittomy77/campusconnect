@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Result Audit Trail - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Result Audit Trail</h1>
+    <p class="text-muted mb-0">
+      {{ result.student.register_number }} ({{ result.student.user.display_name }}) &middot;
+      {{ result.subject.code }} - {{ result.subject.name }} &middot;
+      Sem {{ result.semester }} ({{ result.academic_year }})
+    </p>
+  </div>
+  <span class="badge {% if result.status == 'PASS' %}bg-success{% else %}bg-danger{% endif %} fs-6">
+    Current: {{ result.get_status_display }}
+  </span>
+</div>
+
+<div class="cc-card p-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Timestamp</th>
+          <th>Previous Status</th>
+          <th>New Status</th>
+          <th>Changed By</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="small text-nowrap">{{ log.changed_at|date:"Y-m-d H:i:s" }}</td>
+            <td>
+              {% if log.previous_status %}
+                <span class="badge {% if log.previous_status == 'PASS' %}bg-success{% else %}bg-danger{% endif %}">
+                  {{ log.get_previous_status_display }}
+                </span>
+              {% else %}
+                <span class="badge bg-secondary">Initial Entry</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {% if log.new_status == 'PASS' %}bg-success{% else %}bg-danger{% endif %}">
+                {{ log.get_new_status_display }}
+              </span>
+            </td>
+            <td class="small fw-semibold">{{ log.changed_by.display_name }} ({{ log.changed_by.username }})</td>
+            <td class="small text-muted">{{ log.reason|default:"-" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No audit entries recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

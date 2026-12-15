@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}My Attendance - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Attendance</h1>
+    <p class="text-muted mb-0">
+      {% if student_profile %}
+        {{ student_profile.register_number }} &middot; {{ student_profile.class_division }}
+      {% else %}
+        Personal attendance summary
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'dashboard:student' %}" class="btn btn-outline-secondary btn-sm">Back to Student Dashboard</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Overall Attendance</div>
+      <div class="cc-stat-value {% if summary.overall.conducted_sessions > 0 and summary.overall.percentage < 75 %}text-danger{% endif %}">
+        {{ summary.overall.percentage|floatformat:2 }}%
+      </div>
+      <div class="small text-muted">Cancelled classes excluded</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Conducted Sessions</div>
+      <div class="cc-stat-value">{{ summary.overall.conducted_sessions }}</div>
+      <div class="small text-muted">Applicable scheduled sessions</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Present Sessions</div>
+      <div class="cc-stat-value text-success">{{ summary.overall.present_sessions }}</div>
+      <div class="small text-muted">Attended</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Absent Sessions</div>
+      <div class="cc-stat-value text-danger">{{ summary.overall.absent_sessions }}</div>
+      <div class="small text-muted">Missed</div>
+    </div>
+  </div>
+</div>
+
+<div class="cc-card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-3">Subject-Wise Attendance</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Subject</th>
+          <th>Conducted</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summary.by_subject %}
+          <tr>
+            <td class="fw-semibold">{{ row.subject.code }} - {{ row.subject.name }}</td>
+            <td>{{ row.conducted_sessions }}</td>
+            <td class="text-success fw-semibold">{{ row.present_sessions }}</td>
+            <td class="text-danger fw-semibold">{{ row.absent_sessions }}</td>
+            <td>
+              <span class="badge {% if row.percentage >= 75 %}bg-success{% else %}bg-danger{% endif %}">
+                {{ row.percentage|floatformat:2 }}%
+              </span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No conducted attendance records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="cc-card p-4">
+  <h2 class="h5 fw-bold mb-3">Attendance History by Date</h2>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Session</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Session Status</th>
+          <th>My Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in summary.history %}
+          <tr>
+            <td class="text-nowrap">{{ rec.session.date }}</td>
+            <td>#{{ rec.session.session_number }}</td>
+            <td class="fw-semibold">{{ rec.session.subject.code }} - {{ rec.session.subject.name }}</td>
+            <td class="small">{{ rec.session.teacher.display_name }}</td>
+            <td>
+              {% if rec.session.counts_toward_percentage %}
+                <span class="badge bg-light text-dark border">Conducted</span>
+              {% else %}
+                <span class="badge bg-secondary">Cancelled (Excluded)</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if not rec.session.counts_toward_percentage %}
+                <span class="text-muted small">Not Counted</span>
+              {% elif rec.status == 'PRESENT' %}
+                <span class="badge bg-success">Present</span>
+              {% else %}
+                <span class="badge bg-danger">Absent</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No attendance history recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

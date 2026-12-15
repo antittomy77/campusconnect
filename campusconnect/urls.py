@@ -8,5 +8,7 @@ urlpatterns = [
     path('', home_view, name='root_home'),
     path('accounts/', include('apps.accounts.urls')),
     path('academics/', include('apps.academics.urls')),
+    path('attendance/', include('apps.attendance.urls')),
+    path('results/', include('apps.results.urls')),
     path('dashboard/', include('apps.dashboard.urls')),
 ]

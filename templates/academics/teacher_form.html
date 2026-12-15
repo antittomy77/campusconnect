@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h1 class="h3 fw-bold mb-0">{{ page_title }}</h1>
+      <a href="{% url 'academics:teacher_list' %}" class="btn btn-outline-secondary btn-sm">Back to Teacher List</a>
+    </div>
+
+    {% if activation_url %}
+      <div class="alert alert-success">
+        <div class="fw-bold mb-1">
+          One-Time Activation Link for {{ created_teacher.user.display_name }} ({{ created_teacher.employee_id }})
+        </div>
+        <p class="small mb-2">Share this secure link so the teacher can set their password and activate their account:</p>
+        <div class="input-group input-group-sm">
+          <input id="activation-link-input" type="text" class="form-control" value="{{ activation_url }}" readonly>
+          <button id="copy-activation-link-btn" class="btn btn-outline-success" type="button">Copy</button>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="cc-card p-4">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.employee_id.id_for_label }}" class="form-label fw-semibold">{{ form.employee_id.label }}</label>
+            {{ form.employee_id }}
+            {% if form.employee_id.errors %}<div class="text-danger small mt-1">{{ form.employee_id.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.full_name.id_for_label }}" class="form-label fw-semibold">{{ form.full_name.label }}</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.department.id_for_label }}" class="form-label fw-semibold">{{ form.department.label }}</label>
+            {{ form.department }}
+            {% if form.department.errors %}<div class="text-danger small mt-1">{{ form.department.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.designation.id_for_label }}" class="form-label fw-semibold">{{ form.designation.label }}</label>
+            {{ form.designation }}
+            {% if form.designation.errors %}<div class="text-danger small mt-1">{{ form.designation.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label for="{{ form.subject_specialization.id_for_label }}" class="form-label fw-semibold">{{ form.subject_specialization.label }}</label>
+            {{ form.subject_specialization }}
+            {% if form.subject_specialization.errors %}<div class="text-danger small mt-1">{{ form.subject_specialization.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          {% if is_edit %}
+            <div class="col-md-6">
+              <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">{{ form.status.label }}</label>
+              {{ form.status }}
+              {% if form.status.errors %}<div class="text-danger small mt-1">{{ form.status.errors|join:", " }}</div>{% endif %}
+            </div>
+          {% else %}
+            <div class="col-12">
+              <label class="form-label fw-semibold d-block">Account Activation Mode</label>
+              {% for radio in form.activation_mode %}
+                <div class="form-check">
+                  {{ radio.tag }}
+                  <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="col-12 d-none" id="initial-password-group">
+              <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">{{ form.password.label }}</label>
+              {{ form.password }}
+              <div class="form-text">{{ form.password.help_text }}</div>
+              {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+          <a href="{% url 'academics:teacher_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

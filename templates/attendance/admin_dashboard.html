@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Overview - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Attendance Summary &amp; Monitoring</h1>
+    <p class="text-muted mb-0">
+      {% if 'MAIN_ADMIN' in user_role_codes %}
+        College-wide attendance records and low-attendance monitoring.
+      {% else %}
+        Department-scoped attendance records and low-attendance monitoring.
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="cc-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    {% if manageable_depts.count > 1 or 'MAIN_ADMIN' in user_role_codes %}
+      <div class="col-md-3">
+        <label for="att-dept" class="form-label small fw-semibold mb-1">Department</label>
+        <select id="att-dept" name="department" class="form-select form-select-sm">
+          <option value="">All Authorized Departments</option>
+          {% for dept in manageable_depts %}
+            <option value="{{ dept.pk }}" {% if dept_filter == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.code }} - {{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    <div class="col-md-3">
+      <label for="att-class" class="form-label small fw-semibold mb-1">Class / Division</label>
+      <select id="att-class" name="class_division" class="form-select form-select-sm">
+        <option value="">All Classes</option>
+        {% for cd in overview.scoped_classes %}
+          <option value="{{ cd.pk }}" {% if class_filter == cd.pk|stringformat:"s" %}selected{% endif %}>{{ cd }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="att-subj" class="form-label small fw-semibold mb-1">Subject</label>
+      <select id="att-subj" name="subject" class="form-select form-select-sm">
+        <option value="">All Subjects</option>
+        {% for s in overview.scoped_subjects %}
+          <option value="{{ s.pk }}" {% if subject_filter == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="att-date" class="form-label small fw-semibold mb-1">Date</label>
+      <input id="att-date" type="date" name="date" value="{{ date_filter }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-1">
+      <label for="att-thresh" class="form-label small fw-semibold mb-1">Min %</label>
+      <input id="att-thresh" type="number" name="threshold" value="{{ threshold }}" min="1" max="100" class="form-control form-control-sm">
+    </div>
+    <div class="col-12 d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-sm btn-secondary">Apply Filters</button>
+      <a href="{% url 'attendance:admin_dashboard' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Conducted Sessions</div>
+      <div class="cc-stat-value">{{ overview.conducted_count }}</div>
+      <div class="small text-muted">Counted in percentage</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Cancelled Sessions</div>
+      <div class="cc-stat-value text-secondary">{{ overview.cancelled_count }}</div>
+      <div class="small text-muted">Excluded from totals</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Average Attendance</div>
+      <div class="cc-stat-value">{{ overview.average_percentage|floatformat:2 }}%</div>
+      <div class="small text-muted">Across filtered sessions</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Low Attendance (&lt; {{ threshold }}%)</div>
+      <div class="cc-stat-value text-danger">{{ overview.low_attendance_students|length }}</div>
+      <div class="small text-muted">Students flagged</div>
+    </div>
+  </div>
+</div>
+
+<div class="cc-card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-3">Students Below {{ threshold }}% Attendance</h2>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Register No.</th>
+          <th>Student Name</th>
+          <th>Department</th>
+          <th>Class / Div</th>
+          <th>Present / Conducted</th>
+          <th>Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in overview.low_attendance_students %}
+          <tr>
+            <td class="fw-semibold">{{ row.student.register_number }}</td>
+            <td>{{ row.student.user.display_name }}</td>
+            <td>{{ row.student.department.code }}</td>
+            <td class="small">{{ row.student.class_division }}</td>
+            <td>{{ row.present_sessions }} / {{ row.conducted_sessions }}</td>
+            <td><span class="badge bg-danger">{{ row.percentage|floatformat:2 }}%</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No students below {{ threshold }}% for the current filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="cc-card p-4">
+  <h2 class="h5 fw-bold mb-3">Attendance Session Records</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Session</th>
+          <th>Class / Division</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Status</th>
+          <th>Present / Absent</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in overview.sessions %}
+          <tr>
+            <td class="text-nowrap">{{ s.date }}</td>
+            <td>#{{ s.session_number }}</td>
+            <td class="small">{{ s.class_division }}</td>
+            <td class="fw-semibold">{{ s.subject.code }} - {{ s.subject.name }}</td>
+            <td class="small">{{ s.teacher.display_name }}</td>
+            <td>
+              {% if s.status == 'CONDUCTED' %}
+                <span class="badge bg-success">Conducted</span>
+              {% else %}
+                <span class="badge bg-secondary">Cancelled</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ s.present_count }} / {{ s.absent_count }}</td>
+            <td class="text-end">
+              <a href="{% url 'attendance:admin_session_detail' s.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No attendance sessions found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

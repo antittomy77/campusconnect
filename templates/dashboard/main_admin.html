@@ -8,9 +8,11 @@
     <h1 class="h3 fw-bold mb-1">Main Administrator Dashboard</h1>
     <p class="text-muted mb-0">Signed in as {{ user.display_name }} ({{ user.username }})</p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 flex-wrap">
     <a href="{% url 'academics:department_create' %}" class="btn btn-primary">+ New Department</a>
     <a href="{% url 'accounts:create_dept_admin' %}" class="btn btn-outline-primary">+ New Dept Admin</a>
+    <a href="{% url 'academics:teacher_create' %}" class="btn btn-outline-primary">+ Add Teacher</a>
+    <a href="{% url 'academics:student_create' %}" class="btn btn-outline-primary">+ Add Student</a>
   </div>
 </div>
 
@@ -31,16 +33,32 @@
   </div>
   <div class="col-sm-6 col-lg-3">
     <div class="cc-card p-3">
-      <div class="text-muted small">Pending Role Approvals</div>
-      <div class="cc-stat-value">{{ stats.pending_roles }}</div>
-      <div class="small text-muted">Awaiting review</div>
+      <div class="text-muted small">Total Teachers</div>
+      <div class="cc-stat-value">{{ stats.total_teachers }}</div>
+      <div class="small text-muted">Across all departments</div>
     </div>
   </div>
   <div class="col-sm-6 col-lg-3">
-    <div class="cc-card p-3 d-flex flex-column justify-content-between h-100">
-      <div class="text-muted small">Quick Actions</div>
-      <div class="d-flex flex-column gap-2 mt-2">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Total Students</div>
+      <div class="cc-stat-value">{{ stats.total_students }}</div>
+      <div class="small text-muted">Enrolled across college</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="cc-card p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span class="small text-muted">Quick Management Links ({{ stats.pending_roles }} pending role approvals)</span>
+      <div class="d-flex gap-2 flex-wrap">
         <a href="{% url 'academics:department_list' %}" class="btn btn-sm btn-outline-secondary">Manage Departments</a>
+        <a href="{% url 'academics:teacher_list' %}" class="btn btn-sm btn-outline-secondary">Manage Teachers</a>
+        <a href="{% url 'academics:student_list' %}" class="btn btn-sm btn-outline-secondary">Manage Students</a>
+        <a href="{% url 'academics:subject_list' %}" class="btn btn-sm btn-outline-secondary">Subjects</a>
+        <a href="{% url 'academics:assignment_list' %}" class="btn btn-sm btn-outline-secondary">Assignments</a>
+        <a href="{% url 'attendance:admin_dashboard' %}" class="btn btn-sm btn-outline-secondary">Attendance Overview</a>
+        <a href="{% url 'results:admin_dashboard' %}" class="btn btn-sm btn-outline-secondary">Results Overview</a>
         <a href="{% url 'accounts:manage_roles' %}" class="btn btn-sm btn-outline-secondary">Manage Roles</a>
       </div>
     </div>

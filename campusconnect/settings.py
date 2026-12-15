@@ -27,6 +27,8 @@ INSTALLED_APPS = [
     # Local foundation apps
     'apps.accounts',
     'apps.academics',
+    'apps.attendance',
+    'apps.results',
     'apps.dashboard',
 ]
 

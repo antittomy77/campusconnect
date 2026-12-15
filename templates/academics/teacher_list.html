@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Management - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Teacher Management</h1>
+    <p class="text-muted mb-0">
+      {% if 'MAIN_ADMIN' in user_role_codes %}
+        Manage faculty records across all college departments.
+      {% else %}
+        Manage faculty records within your assigned department.
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'academics:teacher_create' %}" class="btn btn-primary">+ Add Teacher</a>
+</div>
+
+<div class="cc-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label for="teacher-search" class="form-label small fw-semibold mb-1">Search Name or Email</label>
+      <input
+        id="teacher-search"
+        type="text"
+        name="q"
+        value="{{ search }}"
+        class="form-control form-control-sm"
+        placeholder="e.g., Dr. Kavita, kavita@college.edu, or EMP-CSE-01"
+      >
+    </div>
+
+    {% if manageable_depts.count > 1 or 'MAIN_ADMIN' in user_role_codes %}
+      <div class="col-md-3">
+        <label for="teacher-dept-filter" class="form-label small fw-semibold mb-1">Department</label>
+        <select id="teacher-dept-filter" name="department" class="form-select form-select-sm">
+          <option value="">All Authorized Departments</option>
+          {% for dept in manageable_depts %}
+            <option value="{{ dept.pk }}" {% if dept_filter == dept.pk|stringformat:"s" %}selected{% endif %}>
+              {{ dept.code }} - {{ dept.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+
+    <div class="col-md-2">
+      <label for="teacher-status-filter" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="teacher-status-filter" name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-auto d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-secondary">Search</button>
+      <a href="{% url 'academics:teacher_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="cc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Employee ID</th>
+          <th>Teacher</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Subject Specialization</th>
+          <th>Account Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tp in teachers %}
+          <tr>
+            <td class="fw-bold text-nowrap">{{ tp.employee_id }}</td>
+            <td>
+              <div class="fw-semibold">{{ tp.user.display_name }}</div>
+              <div class="small text-muted">{{ tp.user.email }}</div>
+            </td>
+            <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ tp.department.code }}</span></td>
+            <td>{{ tp.designation }}</td>
+            <td class="small">{{ tp.subject_specialization }}</td>
+            <td>
+              {% if tp.user.is_active and tp.status == 'ACTIVE' %}
+                {% if tp.user.is_activated %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending Activation</span>
+                {% endif %}
+              {% else %}
+                <span class="badge bg-danger">Deactivated</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'academics:teacher_edit' tp.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              {% if tp.user_id != user.pk %}
+                <form method="post" action="{% url 'academics:teacher_toggle' tp.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  {% if tp.user.is_active and tp.status == 'ACTIVE' %}
+                    <button type="submit" class="btn btn-sm btn-outline-warning">Deactivate</button>
+                  {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              No teacher records found matching your criteria.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

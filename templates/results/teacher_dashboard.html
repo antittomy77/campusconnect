@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Results - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Semester Results Management</h1>
+    <p class="text-muted mb-0">Enter or update Pass/Fail results for your assigned classes and subjects.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'results:teacher_enter' %}" class="btn btn-primary">Enter / Update Results</a>
+    <a href="{% url 'results:teacher_history' %}" class="btn btn-outline-primary">Submitted Results</a>
+    <a href="{% url 'dashboard:teacher' %}" class="btn btn-outline-secondary">Teacher Dashboard</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">My Assigned Classes &amp; Subjects</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Subject</th>
+              <th>Class / Division</th>
+              <th>Year</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ta in assignments %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ ta.subject.code }}</div>
+                  <div class="small text-muted">{{ ta.subject.name }} (Sem {{ ta.subject.semester }})</div>
+                </td>
+                <td>{{ ta.class_division.department.code }} Y{{ ta.class_division.year_of_study }}-{{ ta.class_division.division_name }}</td>
+                <td class="small">{{ ta.academic_year }}</td>
+                <td class="text-end">
+                  <a href="{% url 'results:teacher_enter' %}?academic_year={{ ta.academic_year }}&semester={{ ta.subject.semester }}&class_division={{ ta.class_division_id }}&subject={{ ta.subject_id }}" class="btn btn-sm btn-outline-primary">
+                    Enter Results
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-muted text-center py-4">
+                  No teaching assignments found. Contact your Department Administrator.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Result Entries</h2>
+        <a href="{% url 'results:teacher_history' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Student</th>
+              <th>Subject</th>
+              <th>Sem / Year</th>
+              <th>Status</th>
+              <th class="text-end">Audit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in submitted_results %}
+              <tr>
+                <td class="small fw-semibold">{{ r.student.register_number }}</td>
+                <td class="small">{{ r.subject.code }}</td>
+                <td class="small">S{{ r.semester }} ({{ r.academic_year }})</td>
+                <td>
+                  <span class="badge {% if r.status == 'PASS' %}bg-success{% else %}bg-danger{% endif %}">
+                    {{ r.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'results:result_audit' r.pk %}" class="btn btn-sm btn-outline-secondary">Log</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-muted text-center py-4">No results submitted yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

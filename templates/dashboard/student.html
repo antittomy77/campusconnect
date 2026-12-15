@@ -3,28 +3,132 @@
 {% block title %}Student Dashboard - CampusConnect{% endblock %}
 
 {% block content %}
-<div class="mb-4">
-  <h1 class="h3 fw-bold mb-1">Student Dashboard</h1>
-  <p class="text-muted mb-0">Signed in as {{ user.display_name }} ({{ user.username }})</p>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Student Dashboard</h1>
+    <p class="text-muted mb-0">Welcome, {{ user.display_name }}</p>
+  </div>
+  {% if student_profile %}
+    <span class="badge bg-primary fs-6">{{ student_profile.register_number }}</span>
+  {% endif %}
 </div>
 
-<div class="row g-3">
-  <div class="col-md-7">
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
     <div class="cc-card p-4 h-100">
-      <h2 class="h5 fw-bold mb-3">Department Enrollment</h2>
-      {% for ra in student_assignments %}
-        <div class="fw-semibold">{{ ra.department.code }} - {{ ra.department.name }}</div>
-        <div class="small text-muted">Status: {{ ra.get_status_display }}</div>
-      {% endfor %}
+      <h2 class="h5 fw-bold mb-3">My Academic Profile</h2>
+      {% if student_profile %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="small text-muted">Full Name</div>
+            <div class="fw-semibold">{{ user.display_name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Register Number</div>
+            <div class="fw-semibold">{{ student_profile.register_number }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Department</div>
+            <div class="fw-semibold">{{ student_profile.department.code }} - {{ student_profile.department.name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Class / Division</div>
+            <div class="fw-semibold">Year {{ student_profile.current_year }} &middot; Division {{ student_profile.class_division.division_name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Current Semester</div>
+            <div class="fw-semibold">Semester {{ student_profile.semester }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Admission Year</div>
+            <div class="fw-semibold">{{ student_profile.admission_year }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Email</div>
+            <div class="fw-semibold">{{ user.email }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Account Status</div>
+            <div>
+              <span class="badge {% if student_profile.is_account_active %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ student_profile.get_status_display }}
+              </span>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">
+          Your student academic profile has not been linked yet. Please contact your Department Administrator.
+        </p>
+      {% endif %}
     </div>
   </div>
-  <div class="col-md-5">
-    <div class="cc-card p-4 h-100">
-      <h2 class="h5 fw-bold mb-3">Account &amp; Security</h2>
-      <p class="small text-muted mb-3">
-        Your student portal account is active. Academic records, timetable, and student service modules will be enabled in subsequent phases.
-      </p>
-      <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+
+  <div class="col-lg-5">
+    <div class="cc-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h2 class="h5 fw-bold mb-3">Account &amp; Security</h2>
+        <p class="small text-muted mb-3">
+          Your academic records are strictly private and visible only to your account and authorized faculty/administrators.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cc-card p-4">
+  <h2 class="h5 fw-bold mb-3">Student Portal Services</h2>
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'attendance:student_dashboard' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Attendance</div>
+          <div class="small text-muted">Subject-wise attendance percentage</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'results:student_dashboard' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Results</div>
+          <div class="small text-muted">Semester Pass/Fail &amp; supply count</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:student_module' 'timetable' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Timetable</div>
+          <div class="small text-muted">Class schedule &amp; updates</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:student_module' 'events' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Events</div>
+          <div class="small text-muted">College &amp; department events</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:student_module' 'complaints' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Complaints</div>
+          <div class="small text-muted">Submit &amp; track complaints</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:student_module' 'lost-and-found' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Lost &amp; Found</div>
+          <div class="small text-muted">Report or claim campus items</div>
+        </div>
+      </a>
     </div>
   </div>
 </div>

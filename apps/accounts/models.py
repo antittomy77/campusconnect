@@ -260,3 +260,145 @@ class SecurityAuditLog(models.Model):
     def __str__(self):
         actor_name = self.actor.username if self.actor else 'SYSTEM'
         return f'[{self.created_at:%Y-%m-%d %H:%M}] {actor_name}: {self.action}'
+
+
+class StudentProfile(models.Model):
+    """Academic and enrollment profile for a student account."""
+
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active'
+        INACTIVE = 'INACTIVE', 'Inactive'
+        GRADUATED = 'GRADUATED', 'Graduated'
+
+    YEAR_CHOICES = [
+        (1, '1st Year'),
+        (2, '2nd Year'),
+        (3, '3rd Year'),
+        (4, '4th Year'),
+    ]
+    SEMESTER_CHOICES = [(i, f'Semester {i}') for i in range(1, 9)]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='student_profile',
+    )
+    register_number = models.CharField(max_length=30, unique=True)
+    department = models.ForeignKey(
+        'academics.Department',
+        on_delete=models.PROTECT,
+        related_name='students',
+    )
+    admission_year = models.PositiveIntegerField()
+    current_year = models.PositiveSmallIntegerField(choices=YEAR_CHOICES)
+    semester = models.PositiveSmallIntegerField(choices=SEMESTER_CHOICES)
+    class_division = models.ForeignKey(
+        'academics.ClassDivision',
+        on_delete=models.PROTECT,
+        related_name='students',
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_students',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['department__code', 'current_year', 'register_number']
+
+    def clean(self):
+        if self.register_number:
+            self.register_number = self.register_number.strip().upper()
+
+        if self.admission_year and (self.admission_year < 2000 or self.admission_year > 2100):
+            raise ValidationError('Admission year must be between 2000 and 2100.')
+
+        if self.current_year and self.semester:
+            valid_semesters = {2 * self.current_year - 1, 2 * self.current_year}
+            if self.semester not in valid_semesters:
+                raise ValidationError(
+                    f'Semester {self.semester} does not match Year {self.current_year} '
+                    f'(expected {2 * self.current_year - 1} or {2 * self.current_year}).'
+                )
+
+        if self.class_division_id and self.department_id:
+            if self.class_division.department_id != self.department_id:
+                raise ValidationError('Selected class/division does not belong to the student department.')
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def is_account_active(self):
+        return self.user.can_authenticate_portal() and self.status == self.Status.ACTIVE
+
+    def __str__(self):
+        return f'{self.register_number} - {self.user.display_name}'
+
+
+class TeacherProfile(models.Model):
+    """Academic profile for a teacher account."""
+
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active'
+        INACTIVE = 'INACTIVE', 'Inactive'
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='teacher_profile',
+    )
+    employee_id = models.CharField(max_length=30, unique=True)
+    department = models.ForeignKey(
+        'academics.Department',
+        on_delete=models.PROTECT,
+        related_name='teachers',
+    )
+    designation = models.CharField(max_length=100)
+    subject_specialization = models.CharField(max_length=200)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_teachers',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['department__code', 'user__full_name', 'employee_id']
+
+    def clean(self):
+        if self.employee_id:
+            self.employee_id = self.employee_id.strip().upper()
+        if self.designation:
+            self.designation = self.designation.strip()
+        if self.subject_specialization:
+            self.subject_specialization = self.subject_specialization.strip()
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def is_account_active(self):
+        return self.user.can_authenticate_portal() and self.status == self.Status.ACTIVE
+
+    def __str__(self):
+        return f'{self.employee_id} - {self.user.display_name}'

@@ -6,37 +6,124 @@
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
     <h1 class="h3 fw-bold mb-1">Teacher Dashboard</h1>
-    <p class="text-muted mb-0">Signed in as {{ user.display_name }} ({{ user.username }})</p>
+    <p class="text-muted mb-0">Welcome, {{ user.display_name }}</p>
   </div>
-  {% if 'DEPT_ADMIN' in user_role_codes %}
-    <a href="{% url 'dashboard:dept_admin' %}" class="btn btn-outline-primary">Go to Department Admin Workspace</a>
-  {% endif %}
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    {% if teacher_profile %}
+      <span class="badge bg-primary fs-6">{{ teacher_profile.employee_id }}</span>
+    {% endif %}
+    {% if 'DEPT_ADMIN' in user_role_codes %}
+      <a href="{% url 'dashboard:dept_admin' %}" class="btn btn-outline-primary btn-sm">Go to Department Admin Workspace</a>
+    {% endif %}
+  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-md-7">
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
     <div class="cc-card p-4 h-100">
-      <h2 class="h5 fw-bold mb-3">Teaching Department Scope</h2>
-      <ul class="list-group list-group-flush">
-        {% for ra in teacher_assignments %}
-          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+      <h2 class="h5 fw-bold mb-3">Faculty Profile</h2>
+      {% if teacher_profile %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="small text-muted">Full Name</div>
+            <div class="fw-semibold">{{ user.display_name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Employee ID</div>
+            <div class="fw-semibold">{{ teacher_profile.employee_id }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Department</div>
+            <div class="fw-semibold">{{ teacher_profile.department.code }} - {{ teacher_profile.department.name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="small text-muted">Designation</div>
+            <div class="fw-semibold">{{ teacher_profile.designation }}</div>
+          </div>
+          <div class="col-sm-8">
+            <div class="small text-muted">Subject Specialization</div>
+            <div class="fw-semibold">{{ teacher_profile.subject_specialization }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="small text-muted">Account Status</div>
             <div>
-              <div class="fw-semibold">{{ ra.department.code }} - {{ ra.department.name }}</div>
-              <div class="small text-muted">Approved teaching role</div>
+              <span class="badge {% if teacher_profile.is_account_active %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ teacher_profile.get_status_display }}
+              </span>
             </div>
-            <span class="badge bg-primary-subtle text-primary-emphasis">{{ ra.get_status_display }}</span>
-          </li>
-        {% endfor %}
-      </ul>
+          </div>
+        </div>
+      {% else %}
+        <p class="text-muted small mb-2">Approved Teaching Department Scope:</p>
+        <ul class="list-group list-group-flush">
+          {% for ra in teacher_assignments %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div class="fw-semibold">{{ ra.department.code }} - {{ ra.department.name }}</div>
+              <span class="badge bg-primary-subtle text-primary-emphasis">{{ ra.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     </div>
   </div>
-  <div class="col-md-5">
-    <div class="cc-card p-4 h-100">
-      <h2 class="h5 fw-bold mb-3">Account &amp; Security</h2>
-      <p class="small text-muted mb-3">
-        Your teacher workspace is active. Teaching assignments, timetable, attendance, and Pass/Fail entry modules will be added in subsequent phases.
-      </p>
-      <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+
+  <div class="col-lg-5">
+    <div class="cc-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h2 class="h5 fw-bold mb-3">Account &amp; Security</h2>
+        <p class="small text-muted mb-3">
+          Your faculty account has scoped access to your assigned classes and subjects.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cc-card p-4">
+  <h2 class="h5 fw-bold mb-3">Faculty Workspace Modules</h2>
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'attendance:teacher_dashboard' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Attendance</div>
+          <div class="small text-muted">Mark attendance for scheduled sessions</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:teacher_module' 'timetable' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Timetable</div>
+          <div class="small text-muted">View schedule &amp; request timetable changes</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'results:teacher_dashboard' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Results</div>
+          <div class="small text-muted">Enter Pass/Fail results for assigned subjects</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:teacher_module' 'events' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Events</div>
+          <div class="small text-muted">View college &amp; department events</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a href="{% url 'dashboard:teacher_module' 'complaints' %}" class="text-decoration-none">
+        <div class="p-3 border rounded h-100 bg-light-subtle">
+          <div class="fw-bold text-primary">Complaints</div>
+          <div class="small text-muted">Track department complaint updates</div>
+        </div>
+      </a>
     </div>
   </div>
 </div>

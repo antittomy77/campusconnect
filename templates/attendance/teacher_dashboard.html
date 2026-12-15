@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Attendance - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Attendance Management</h1>
+    <p class="text-muted mb-0">View your assigned classes and mark session attendance.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'attendance:teacher_mark' %}" class="btn btn-primary">Mark Attendance</a>
+    <a href="{% url 'attendance:teacher_history' %}" class="btn btn-outline-primary">Submitted History</a>
+    <a href="{% url 'dashboard:teacher' %}" class="btn btn-outline-secondary">Teacher Dashboard</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">My Assigned Classes &amp; Subjects</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Subject</th>
+              <th>Class / Division</th>
+              <th>Year</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ta in assignments %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ ta.subject.code }}</div>
+                  <div class="small text-muted">{{ ta.subject.name }}</div>
+                </td>
+                <td>{{ ta.class_division.department.code }} Y{{ ta.class_division.year_of_study }}-{{ ta.class_division.division_name }}</td>
+                <td class="small">{{ ta.academic_year }}</td>
+                <td class="text-end">
+                  <a href="{% url 'attendance:teacher_mark' %}?assignment={{ ta.pk }}&date={{ today }}&session_number=1" class="btn btn-sm btn-outline-primary">
+                    Mark
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-muted text-center py-4">
+                  No teaching assignments found. Contact your Department Administrator.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Submitted Sessions</h2>
+        <a href="{% url 'attendance:teacher_history' %}" class="btn btn-sm btn-outline-secondary">All Sessions</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date / #</th>
+              <th>Subject</th>
+              <th>Class</th>
+              <th>Status</th>
+              <th>P / A</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in recent_sessions %}
+              <tr>
+                <td class="small text-nowrap">{{ s.date }} (S{{ s.session_number }})</td>
+                <td class="fw-semibold">{{ s.subject.code }}</td>
+                <td class="small">Y{{ s.class_division.year_of_study }}-{{ s.class_division.division_name }}</td>
+                <td>
+                  {% if s.status == 'CONDUCTED' %}
+                    <span class="badge bg-success">Conducted</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Cancelled</span>
+                  {% endif %}
+                </td>
+                <td class="small">{{ s.present_count }} / {{ s.absent_count }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-muted text-center py-4">No attendance sessions submitted yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

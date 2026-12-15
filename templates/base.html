@@ -41,14 +41,46 @@
                 <a class="nav-link" href="{% url 'dashboard:dept_admin' %}">Dept Admin</a>
               </li>
             {% endif %}
+            {% if 'MAIN_ADMIN' in user_role_codes or 'DEPT_ADMIN' in user_role_codes %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:student_list' %}">Students</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:teacher_list' %}">Teachers</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:subject_list' %}">Subjects</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:assignment_list' %}">Assignments</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'attendance:admin_dashboard' %}">Attendance Monitor</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'results:admin_dashboard' %}">Results Overview</a>
+              </li>
+            {% endif %}
             {% if 'TEACHER' in user_role_codes %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'dashboard:teacher' %}">Teacher</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'attendance:teacher_dashboard' %}">Mark Attendance</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'results:teacher_dashboard' %}">Enter Results</a>
               </li>
             {% endif %}
             {% if 'STUDENT' in user_role_codes %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'dashboard:student' %}">Student</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'attendance:student_dashboard' %}">My Attendance</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'results:student_dashboard' %}">My Results</a>
               </li>
             {% endif %}
           </ul>

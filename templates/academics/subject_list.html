@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Subjects - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Subjects</h1>
+    <p class="text-muted mb-0">Manage subjects offered across authorized departments.</p>
+  </div>
+  <a href="{% url 'academics:subject_create' %}" class="btn btn-primary">+ Add Subject</a>
+</div>
+
+<div class="cc-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="subject-search" class="form-label small fw-semibold mb-1">Search Code or Name</label>
+      <input id="subject-search" type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="e.g., CS301 or Data Structures">
+    </div>
+    {% if manageable_depts.count > 1 or 'MAIN_ADMIN' in user_role_codes %}
+      <div class="col-md-3">
+        <label for="subject-dept" class="form-label small fw-semibold mb-1">Department</label>
+        <select id="subject-dept" name="department" class="form-select form-select-sm">
+          <option value="">All Authorized Departments</option>
+          {% for dept in manageable_depts %}
+            <option value="{{ dept.pk }}" {% if dept_filter == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.code }} - {{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    <div class="col-md-2">
+      <label for="subject-sem" class="form-label small fw-semibold mb-1">Semester</label>
+      <select id="subject-sem" name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for val, label in semester_choices %}
+          <option value="{{ val }}" {% if sem_filter == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-auto d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-secondary">Filter</button>
+      <a href="{% url 'academics:subject_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="cc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Code</th>
+          <th>Subject Name</th>
+          <th>Department</th>
+          <th>Semester</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for subj in subjects %}
+          <tr>
+            <td class="fw-bold">{{ subj.code }}</td>
+            <td>{{ subj.name }}</td>
+            <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ subj.department.code }}</span></td>
+            <td>Semester {{ subj.semester }}</td>
+            <td>
+              {% if subj.is_active %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'academics:subject_edit' subj.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No subjects found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

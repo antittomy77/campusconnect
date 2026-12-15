@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from apps.accounts.models import RoleAssignment, SecurityAuditLog, User
+from apps.accounts.models import RoleAssignment, SecurityAuditLog, StudentProfile, TeacherProfile, User
 
 
 class RoleAssignmentInline(admin.TabularInline):
@@ -37,3 +37,17 @@ class SecurityAuditLogAdmin(admin.ModelAdmin):
     list_filter = ('action', 'target_model')
     search_fields = ('actor__username', 'action', 'target_id')
     readonly_fields = ('actor', 'action', 'target_model', 'target_id', 'details', 'ip_address', 'created_at')
+
+
+@admin.register(StudentProfile)
+class StudentProfileAdmin(admin.ModelAdmin):
+    list_display = ('register_number', 'user', 'department', 'admission_year', 'current_year', 'semester', 'class_division', 'status')
+    list_filter = ('department', 'current_year', 'semester', 'status')
+    search_fields = ('register_number', 'user__full_name', 'user__email')
+
+
+@admin.register(TeacherProfile)
+class TeacherProfileAdmin(admin.ModelAdmin):
+    list_display = ('employee_id', 'user', 'department', 'designation', 'subject_specialization', 'status')
+    list_filter = ('department', 'status')
+    search_fields = ('employee_id', 'user__full_name', 'user__email', 'subject_specialization')

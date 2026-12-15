@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Teaching Assignments - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Teaching Assignments</h1>
+    <p class="text-muted mb-0">Assign teachers to subjects and classes for attendance and academics.</p>
+  </div>
+  <a href="{% url 'academics:assignment_create' %}" class="btn btn-primary">+ New Teaching Assignment</a>
+</div>
+
+{% if manageable_depts.count > 1 or 'MAIN_ADMIN' in user_role_codes %}
+  <div class="cc-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label for="ta-dept" class="form-label small fw-semibold mb-1">Department</label>
+        <select id="ta-dept" name="department" class="form-select form-select-sm">
+          <option value="">All Authorized Departments</option>
+          {% for dept in manageable_depts %}
+            <option value="{{ dept.pk }}" {% if dept_filter == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.code }} - {{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-auto d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-secondary">Filter</button>
+        <a href="{% url 'academics:assignment_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+{% endif %}
+
+<div class="cc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Teacher</th>
+          <th>Subject</th>
+          <th>Class / Division</th>
+          <th>Academic Year</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ta in assignments %}
+          <tr>
+            <td class="fw-semibold">{{ ta.teacher.display_name }}</td>
+            <td>{{ ta.subject.code }} - {{ ta.subject.name }}</td>
+            <td>{{ ta.class_division }}</td>
+            <td>{{ ta.academic_year }}</td>
+            <td>
+              {% if ta.is_active %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <form method="post" action="{% url 'academics:assignment_toggle' ta.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if ta.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                  {% if ta.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No teaching assignments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Session Attendance Details - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ session.subject.code }} - {{ session.subject.name }}</h1>
+    <p class="text-muted mb-0">
+      {{ session.class_division }} &middot; {{ session.date }} (Session #{{ session.session_number }}) &middot; Teacher: {{ session.teacher.display_name }}
+    </p>
+  </div>
+  <a href="{% url 'attendance:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+</div>
+
+<div class="cc-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <strong>Session Status:</strong>
+    {% if session.status == 'CONDUCTED' %}
+      <span class="badge bg-success">Conducted</span>
+    {% else %}
+      <span class="badge bg-secondary">Cancelled (Excluded from calculations)</span>
+    {% endif %}
+  </div>
+  {% if session.remarks %}
+    <div class="small text-muted">Remarks: {{ session.remarks }}</div>
+  {% endif %}
+</div>
+
+<div class="cc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Register No.</th>
+          <th>Student Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+          <tr>
+            <td class="small text-muted">{{ forloop.counter }}</td>
+            <td class="fw-semibold">{{ rec.student.register_number }}</td>
+            <td>{{ rec.student.user.display_name }}</td>
+            <td>
+              {% if rec.status == 'PRESENT' %}
+                <span class="badge bg-success">Present</span>
+              {% else %}
+                <span class="badge bg-danger">Absent</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No student records in this session.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

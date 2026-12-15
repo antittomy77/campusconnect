@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Submitted Results History - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Submitted Semester Results</h1>
+    <p class="text-muted mb-0">View previously saved Pass/Fail results for your assigned classes and subjects.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'results:teacher_enter' %}" class="btn btn-primary">+ Enter / Update Results</a>
+    <a href="{% url 'results:teacher_dashboard' %}" class="btn btn-outline-secondary">Back</a>
+  </div>
+</div>
+
+<div class="cc-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label for="rh-year" class="form-label small fw-semibold mb-1">Academic Year</label>
+      <select id="rh-year" name="academic_year" class="form-select form-select-sm">
+        <option value="">All Years</option>
+        {% for y in assigned_years %}
+          <option value="{{ y }}" {% if year_filter == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="rh-sem" class="form-label small fw-semibold mb-1">Semester</label>
+      <select id="rh-sem" name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for val, label in semester_choices %}
+          <option value="{{ val }}" {% if sem_filter == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="rh-class" class="form-label small fw-semibold mb-1">Class</label>
+      <select id="rh-class" name="class_division" class="form-select form-select-sm">
+        <option value="">All Assigned Classes</option>
+        {% for cd in assigned_classes %}
+          <option value="{{ cd.pk }}" {% if class_filter == cd.pk|stringformat:"s" %}selected{% endif %}>{{ cd }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="rh-subj" class="form-label small fw-semibold mb-1">Subject</label>
+      <select id="rh-subj" name="subject" class="form-select form-select-sm">
+        <option value="">All Assigned Subjects</option>
+        {% for s in assigned_subjects %}
+          <option value="{{ s.pk }}" {% if subject_filter == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-auto d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-secondary">Filter</button>
+      <a href="{% url 'results:teacher_history' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="cc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Academic Year</th>
+          <th>Semester</th>
+          <th>Register No.</th>
+          <th>Student</th>
+          <th>Subject</th>
+          <th>Class</th>
+          <th>Result</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+          <tr>
+            <td>{{ r.academic_year }}</td>
+            <td>Semester {{ r.semester }}</td>
+            <td class="fw-semibold">{{ r.student.register_number }}</td>
+            <td>{{ r.student.user.display_name }}</td>
+            <td>{{ r.subject.code }} - {{ r.subject.name }}</td>
+            <td class="small">{{ r.class_division }}</td>
+            <td>
+              <span class="badge {% if r.status == 'PASS' %}bg-success{% else %}bg-danger{% endif %}">
+                {{ r.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'results:teacher_enter' %}?academic_year={{ r.academic_year }}&semester={{ r.semester }}&class_division={{ r.class_division_id }}&subject={{ r.subject_id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <a href="{% url 'results:result_audit' r.pk %}" class="btn btn-sm btn-outline-secondary">Audit Log</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No submitted results match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
