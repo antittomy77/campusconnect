@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Select Workspace - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Welcome, {{ user.display_name }}</h1>
+  <p class="text-muted mb-0">
+    Your account has multiple active roles. Choose a workspace below or switch roles anytime from the top bar.
+  </p>
+</div>
+
+<div class="row g-3">
+  {% for item in role_cards %}
+    <div class="col-md-6 col-lg-4">
+      <div class="cc-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <span class="badge bg-primary-subtle text-primary-emphasis mb-2">
+            {% if item.assignment.department %}{{ item.assignment.department.code }}{% else %}College-Wide{% endif %}
+          </span>
+          <h2 class="h5 fw-bold mb-1">{{ item.assignment.get_role_display }}</h2>
+          <p class="text-muted small mb-3">
+            {% if item.assignment.department %}
+              Department: {{ item.assignment.department.name }}
+            {% else %}
+              Full college administration access
+            {% endif %}
+          </p>
+        </div>
+        <form method="post" action="{% url 'accounts:switch_role' %}">
+          {% csrf_token %}
+          <input type="hidden" name="role_assignment_id" value="{{ item.assignment.pk }}">
+          <button type="submit" class="btn btn-primary w-100">Open Workspace</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

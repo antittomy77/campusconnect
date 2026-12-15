@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Activate Account - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="cc-card p-4">
+      <h1 class="h4 fw-bold mb-2">Activate Your Account</h1>
+      <p class="text-muted small mb-4">
+        Set a secure password for <strong>{{ target_user.display_name }}</strong> ({{ target_user.username }}).
+      </p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-text small">{{ field.help_text|safe }}</div>
+            {% endif %}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-100">Activate &amp; Set Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

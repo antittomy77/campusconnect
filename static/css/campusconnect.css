@@ -1,0 +1,40 @@
+:root {
+  --cc-primary: #1d4ed8;
+  --cc-primary-dark: #1e3a8a;
+  --cc-bg: #f4f6fb;
+  --cc-surface: #ffffff;
+  --cc-border: #e2e8f0;
+}
+
+body {
+  background-color: var(--cc-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-navbar {
+  background: linear-gradient(90deg, var(--cc-primary-dark), var(--cc-primary));
+}
+
+.cc-card {
+  background-color: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.cc-stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--cc-primary-dark);
+}
+
+.cc-role-pill {
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+main.container {
+  flex: 1;
+}

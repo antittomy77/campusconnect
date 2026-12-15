@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Teacher Dashboard</h1>
+    <p class="text-muted mb-0">Signed in as {{ user.display_name }} ({{ user.username }})</p>
+  </div>
+  {% if 'DEPT_ADMIN' in user_role_codes %}
+    <a href="{% url 'dashboard:dept_admin' %}" class="btn btn-outline-primary">Go to Department Admin Workspace</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="cc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Teaching Department Scope</h2>
+      <ul class="list-group list-group-flush">
+        {% for ra in teacher_assignments %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ ra.department.code }} - {{ ra.department.name }}</div>
+              <div class="small text-muted">Approved teaching role</div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary-emphasis">{{ ra.get_status_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="cc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Account &amp; Security</h2>
+      <p class="small text-muted mb-3">
+        Your teacher workspace is active. Teaching assignments, timetable, attendance, and Pass/Fail entry modules will be added in subsequent phases.
+      </p>
+      <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

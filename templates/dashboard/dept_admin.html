@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Department Administrator Dashboard - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Department Administrator Dashboard</h1>
+    <p class="text-muted mb-0">Signed in as {{ user.display_name }} ({{ user.username }})</p>
+  </div>
+  {% if 'TEACHER' in user_role_codes %}
+    <a href="{% url 'dashboard:teacher' %}" class="btn btn-outline-primary">Go to Teacher Workspace</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="cc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Assigned Departments</h2>
+      <ul class="list-group list-group-flush">
+        {% for ra in dept_assignments %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ ra.department.code }} - {{ ra.department.name }}</div>
+              <div class="small text-muted">Role: {{ ra.get_role_display }}</div>
+            </div>
+            <span class="badge {% if ra.department.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+              {% if ra.department.is_active %}Active Department{% else %}Inactive{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="cc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Account &amp; Security</h2>
+      <p class="small text-muted mb-3">
+        Your department-scoped administrative session is active. Additional department workflows will be enabled in the next phase.
+      </p>
+      <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
