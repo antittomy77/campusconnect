@@ -29,12 +29,21 @@
         </select>
       </div>
     {% endif %}
-    <div class="col-md-3">
-      <label for="ar-class" class="form-label small fw-semibold mb-1">Class / Division</label>
+    <div class="col-md-2">
+      <label for="ar-class" class="form-label small fw-semibold mb-1">Class</label>
       <select id="ar-class" name="class_division" class="form-select form-select-sm">
         <option value="">All Classes</option>
         {% for cd in overview.scoped_classes %}
           <option value="{{ cd.pk }}" {% if class_filter == cd.pk|stringformat:"s" %}selected{% endif %}>{{ cd }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1">
+      <label for="ar-div" class="form-label small fw-semibold mb-1">Division</label>
+      <select id="ar-div" name="division" class="form-select form-select-sm">
+        <option value="">All</option>
+        {% for d in overview.scoped_divisions %}
+          <option value="{{ d }}" {% if division_filter == d %}selected{% endif %}>{{ d }}</option>
         {% endfor %}
       </select>
     </div>

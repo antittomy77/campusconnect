@@ -11,6 +11,9 @@
   <div class="d-flex gap-2 flex-wrap">
     <a href="{% url 'academics:teacher_create' %}" class="btn btn-primary">+ Add Teacher</a>
     <a href="{% url 'academics:student_create' %}" class="btn btn-outline-primary">+ Add Student</a>
+    <a href="{% url 'accounts:dept_teacher_requests' %}" class="btn btn-outline-warning">
+      Teacher Requests ({{ pending_teacher_requests_count }})
+    </a>
     <a href="{% url 'academics:subject_list' %}" class="btn btn-outline-secondary">Subjects</a>
     <a href="{% url 'academics:assignment_list' %}" class="btn btn-outline-secondary">Assignments</a>
     <a href="{% url 'attendance:admin_dashboard' %}" class="btn btn-outline-secondary">Attendance Overview</a>
@@ -36,20 +39,74 @@
       <div class="small text-muted">{{ teacher_stats.active }} active &middot; {{ teacher_stats.inactive }} inactive</div>
     </div>
   </div>
-  <div class="col-sm-12 col-lg-6">
+  <div class="col-sm-6 col-lg-3">
+    <div class="cc-card p-3">
+      <div class="text-muted small">Pending Teacher Requests</div>
+      <div class="cc-stat-value text-warning">{{ pending_teacher_requests_count }}</div>
+      <div class="small text-muted">
+        <a href="{% url 'accounts:dept_teacher_requests' %}" class="text-decoration-none">Review requests</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
     <div class="cc-card p-3 h-100">
-      <div class="text-muted small mb-2">Assigned Departments</div>
-      <div class="d-flex flex-wrap gap-2 align-items-center">
+      <div class="text-muted small mb-1">Academics &amp; Scope</div>
+      <div class="small mb-2">
+        {{ dept_academic_stats.classes }} classes &middot; {{ dept_academic_stats.subjects }} subjects &middot; {{ dept_academic_stats.assignments }} assignments
+      </div>
+      <div class="d-flex flex-wrap gap-1 align-items-center">
         {% for ra in dept_assignments %}
-          <span class="badge {% if ra.department.is_active %}bg-success{% else %}bg-secondary{% endif %} fs-6">
-            {{ ra.department.code }} - {{ ra.department.name }}
+          <span class="badge {% if ra.department.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+            {{ ra.department.code }}
           </span>
         {% endfor %}
-        <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm ms-auto">Change Password</a>
+        <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm ms-auto">Password</a>
       </div>
     </div>
   </div>
 </div>
+
+{% if pending_teacher_requests %}
+  <div class="cc-card p-4 mb-4 border-warning">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0">Pending Teacher Account Requests</h2>
+      <a href="{% url 'accounts:dept_teacher_requests' %}" class="btn btn-sm btn-outline-primary">View Queue</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Employee ID</th>
+            <th>Applicant</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th class="text-end">Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ra in pending_teacher_requests %}
+            <tr>
+              <td class="fw-semibold">{{ ra.user.username }}</td>
+              <td>{{ ra.user.display_name }} ({{ ra.user.email }})</td>
+              <td>{{ ra.department.code }}</td>
+              <td class="small">{% if ra.user.teacher_profile %}{{ ra.user.teacher_profile.designation }}{% else %}-{% endif %}</td>
+              <td class="text-end text-nowrap">
+                <form method="post" action="{% url 'accounts:dept_approve_teacher_request' ra.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form method="post" action="{% url 'accounts:dept_reject_teacher_request' ra.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
 
 <div class="row g-3">
   <div class="col-lg-6">

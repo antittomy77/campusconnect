@@ -28,7 +28,7 @@
     <div class="cc-card p-3">
       <div class="text-muted small">Active Dept Admins</div>
       <div class="cc-stat-value">{{ stats.active_dept_admins }}</div>
-      <div class="small text-muted">Approved assignments</div>
+      <div class="small text-muted">{{ stats.pending_dept_admin_count }} pending requests</div>
     </div>
   </div>
   <div class="col-sm-6 col-lg-3">
@@ -50,9 +50,10 @@
 <div class="row g-3 mb-4">
   <div class="col-12">
     <div class="cc-card p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <span class="small text-muted">Quick Management Links ({{ stats.pending_roles }} pending role approvals)</span>
+      <span class="small text-muted">Quick Management Links ({{ stats.pending_roles }} total pending role approvals)</span>
       <div class="d-flex gap-2 flex-wrap">
         <a href="{% url 'academics:department_list' %}" class="btn btn-sm btn-outline-secondary">Manage Departments</a>
+        <a href="{% url 'accounts:dept_admin_list' %}" class="btn btn-sm btn-outline-secondary">Manage Dept Admins</a>
         <a href="{% url 'academics:teacher_list' %}" class="btn btn-sm btn-outline-secondary">Manage Teachers</a>
         <a href="{% url 'academics:student_list' %}" class="btn btn-sm btn-outline-secondary">Manage Students</a>
         <a href="{% url 'academics:subject_list' %}" class="btn btn-sm btn-outline-secondary">Subjects</a>
@@ -65,34 +66,130 @@
   </div>
 </div>
 
-<div class="cc-card p-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h5 fw-bold mb-0">Recent Security Audit Events</h2>
-    <a href="{% url 'accounts:audit_logs' %}" class="btn btn-sm btn-outline-primary">View All Logs</a>
-  </div>
-  <div class="table-responsive">
-    <table class="table table-sm align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>Time</th>
-          <th>Actor</th>
-          <th>Action</th>
-          <th>Target</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for log in recent_logs %}
+{% if pending_dept_admin_requests %}
+  <div class="cc-card p-4 mb-4 border-warning">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0">Pending Department Administrator Requests</h2>
+      <a href="{% url 'accounts:manage_roles' %}?role=DEPT_ADMIN&status=PENDING" class="btn btn-sm btn-outline-primary">Review All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
           <tr>
-            <td class="small">{{ log.created_at|date:"Y-m-d H:i" }}</td>
-            <td class="small">{% if log.actor %}{{ log.actor.username }}{% else %}SYSTEM{% endif %}</td>
-            <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ log.action }}</span></td>
-            <td class="small text-muted">{{ log.target_model }} {% if log.target_id %}#{{ log.target_id }}{% endif %}</td>
+            <th>Applicant</th>
+            <th>Department</th>
+            <th>Requested On</th>
+            <th class="text-end">Decision</th>
           </tr>
-        {% empty %}
-          <tr><td colspan="4" class="text-muted text-center py-3">No events yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for ra in pending_dept_admin_requests %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ ra.user.display_name }}</div>
+                <div class="small text-muted">{{ ra.user.username }} &middot; {{ ra.user.email }}</div>
+              </td>
+              <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ ra.department.code }} - {{ ra.department.name }}</span></td>
+              <td class="small text-muted">{{ ra.created_at|date:"Y-m-d H:i" }}</td>
+              <td class="text-end text-nowrap">
+                <form method="post" action="{% url 'accounts:approve_role' ra.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form method="post" action="{% url 'accounts:reject_role' ra.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Department &amp; Administrator Overview</h2>
+        <a href="{% url 'academics:department_list' %}" class="btn btn-sm btn-outline-primary">Manage</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Dept</th>
+              <th>Dept Admins</th>
+              <th>Teachers</th>
+              <th>Students</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dept in department_overview %}
+              <tr>
+                <td class="fw-semibold">{{ dept.code }}</td>
+                <td class="small">
+                  {% if dept.approved_dept_admins %}
+                    {% for ra in dept.approved_dept_admins %}
+                      <span class="badge bg-info-subtle text-info-emphasis">{{ ra.user.display_name }}</span>
+                    {% endfor %}
+                  {% else %}
+                    <span class="text-muted">None</span>
+                  {% endif %}
+                </td>
+                <td>{{ dept.teacher_count }}</td>
+                <td>{{ dept.student_count }}</td>
+                <td>
+                  {% if dept.is_active %}
+                    <span class="badge bg-success">Active</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted text-center py-3">No departments created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Security Audit Events</h2>
+        <a href="{% url 'accounts:audit_logs' %}" class="btn btn-sm btn-outline-primary">View All Logs</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Time</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+              <tr>
+                <td class="small">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                <td class="small">{% if log.actor %}{{ log.actor.username }}{% else %}SYSTEM{% endif %}</td>
+                <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ log.action }}</span></td>
+                <td class="small text-muted">{{ log.target_model }} {% if log.target_id %}#{{ log.target_id }}{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted text-center py-3">No events yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.tokens import default_token_generator
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes
@@ -43,16 +43,30 @@ from apps.accounts.permissions import role_required
 
 @role_required(RoleAssignment.Role.MAIN_ADMIN)
 def department_list_view(request):
-    departments = Department.objects.annotate(
-        dept_admin_count=Count(
-            'role_assignments',
-            filter=Q(
-                role_assignments__role=RoleAssignment.Role.DEPT_ADMIN,
-                role_assignments__status=RoleAssignment.Status.APPROVED,
+    approved_dept_admins_prefetch = Prefetch(
+        'role_assignments',
+        queryset=RoleAssignment.objects.filter(
+            role=RoleAssignment.Role.DEPT_ADMIN,
+            status=RoleAssignment.Status.APPROVED,
+        ).select_related('user'),
+        to_attr='approved_dept_admins',
+    )
+    departments = (
+        Department.objects.prefetch_related(approved_dept_admins_prefetch)
+        .annotate(
+            dept_admin_count=Count(
+                'role_assignments',
+                filter=Q(
+                    role_assignments__role=RoleAssignment.Role.DEPT_ADMIN,
+                    role_assignments__status=RoleAssignment.Status.APPROVED,
+                ),
+                distinct=True,
             ),
-            distinct=True,
+            teacher_count=Count('teachers', distinct=True),
+            student_count=Count('students', distinct=True),
         )
-    ).order_by('code')
+        .order_by('code')
+    )
     return render(request, 'academics/department_list.html', {'departments': departments})
 
 

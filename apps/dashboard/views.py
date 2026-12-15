@@ -1,13 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Prefetch, Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 
-from apps.academics.models import Department
+from apps.academics.models import ClassDivision, Department
 from apps.academics.selectors import (
     get_scoped_students_queryset,
+    get_scoped_subjects_queryset,
     get_scoped_teachers_queryset,
+    get_scoped_teaching_assignments_queryset,
 )
 from apps.accounts.models import RoleAssignment, SecurityAuditLog, StudentProfile, TeacherProfile
 from apps.accounts.permissions import (
@@ -15,6 +18,7 @@ from apps.accounts.permissions import (
     get_approved_roles,
     role_required,
 )
+from apps.accounts.selectors import get_pending_dept_admin_requests, get_pending_teacher_requests
 
 STUDENT_MODULES = {
     'attendance': {
@@ -103,6 +107,7 @@ def no_role_view(request):
 
 @role_required(RoleAssignment.Role.MAIN_ADMIN)
 def main_admin_dashboard(request):
+    pending_dept_admin_requests = get_pending_dept_admin_requests(request.user)
     stats = {
         'total_departments': Department.objects.count(),
         'active_departments': Department.objects.filter(is_active=True).count(),
@@ -115,12 +120,34 @@ def main_admin_dashboard(request):
         'pending_roles': RoleAssignment.objects.filter(
             status=RoleAssignment.Status.PENDING
         ).count(),
+        'pending_dept_admin_count': pending_dept_admin_requests.count(),
     }
+    approved_admins_prefetch = Prefetch(
+        'role_assignments',
+        queryset=RoleAssignment.objects.filter(
+            role=RoleAssignment.Role.DEPT_ADMIN,
+            status=RoleAssignment.Status.APPROVED,
+        ).select_related('user'),
+        to_attr='approved_dept_admins',
+    )
+    department_overview = (
+        Department.objects.prefetch_related(approved_admins_prefetch)
+        .annotate(
+            teacher_count=Count('teachers', distinct=True),
+            student_count=Count('students', distinct=True),
+        )
+        .order_by('code')
+    )
     recent_logs = SecurityAuditLog.objects.select_related('actor')[:8]
     return render(
         request,
         'dashboard/main_admin.html',
-        {'stats': stats, 'recent_logs': recent_logs},
+        {
+            'stats': stats,
+            'department_overview': department_overview,
+            'pending_dept_admin_requests': pending_dept_admin_requests,
+            'recent_logs': recent_logs,
+        },
     )
 
 
@@ -145,6 +172,13 @@ def dept_admin_dashboard(request):
         'inactive': dept_teachers.exclude(status=TeacherProfile.Status.ACTIVE, user__is_active=True).count(),
     }
     recent_teachers = dept_teachers.order_by('-created_at')[:5]
+    pending_teacher_requests = get_pending_teacher_requests(request.user)
+    dept_ids = request.user.get_department_ids_for_role(RoleAssignment.Role.DEPT_ADMIN)
+    dept_academic_stats = {
+        'classes': ClassDivision.objects.filter(department_id__in=dept_ids, is_active=True).count(),
+        'subjects': get_scoped_subjects_queryset(request.user).filter(is_active=True).count(),
+        'assignments': get_scoped_teaching_assignments_queryset(request.user).filter(is_active=True).count(),
+    }
     return render(
         request,
         'dashboard/dept_admin.html',
@@ -154,6 +188,9 @@ def dept_admin_dashboard(request):
             'recent_students': recent_students,
             'teacher_stats': teacher_stats,
             'recent_teachers': recent_teachers,
+            'dept_academic_stats': dept_academic_stats,
+            'pending_teacher_requests': pending_teacher_requests,
+            'pending_teacher_requests_count': pending_teacher_requests.count(),
         },
     )
 

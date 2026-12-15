@@ -191,6 +191,7 @@ class RoleAssignment(models.Model):
         related_name='approved_role_assignments',
     )
     approved_at = models.DateTimeField(null=True, blank=True)
+    review_note = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

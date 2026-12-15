@@ -146,6 +146,7 @@ def get_admin_results_overview(
     *,
     department_id=None,
     class_division_id=None,
+    division_name='',
     academic_year=None,
     semester=None,
     subject_id=None,
@@ -178,6 +179,8 @@ def get_admin_results_overview(
 
     if class_division_id:
         qs = qs.filter(class_division_id=class_division_id)
+    if division_name:
+        qs = qs.filter(class_division__division_name__iexact=division_name.strip())
     if academic_year:
         qs = qs.filter(academic_year=academic_year)
     if semester:
@@ -229,6 +232,9 @@ def get_admin_results_overview(
     scoped_classes = _filter_by_admin_department_scope(
         user, ClassDivision.objects.select_related('department'), department_id=department_id
     )
+    scoped_divisions = sorted(
+        set(scoped_classes.values_list('division_name', flat=True))
+    )
     scoped_subjects = _filter_by_admin_department_scope(
         user, Subject.objects.select_related('department'), department_id=department_id
     )
@@ -242,6 +248,7 @@ def get_admin_results_overview(
         'pass_percentage': pass_percentage,
         'student_summaries': student_summaries,
         'scoped_classes': scoped_classes,
+        'scoped_divisions': scoped_divisions,
         'scoped_subjects': scoped_subjects,
         'available_years': available_years,
     }

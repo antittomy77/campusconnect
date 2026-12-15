@@ -30,6 +30,9 @@
                 <a class="nav-link" href="{% url 'academics:department_list' %}">Departments</a>
               </li>
               <li class="nav-item">
+                <a class="nav-link" href="{% url 'accounts:dept_admin_list' %}">Dept Admins</a>
+              </li>
+              <li class="nav-item">
                 <a class="nav-link" href="{% url 'accounts:manage_roles' %}">Role Management</a>
               </li>
               <li class="nav-item">
@@ -39,6 +42,9 @@
             {% if 'DEPT_ADMIN' in user_role_codes %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'dashboard:dept_admin' %}">Dept Admin</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'accounts:dept_teacher_requests' %}">Teacher Requests</a>
               </li>
             {% endif %}
             {% if 'MAIN_ADMIN' in user_role_codes or 'DEPT_ADMIN' in user_role_codes %}
@@ -70,6 +76,11 @@
               </li>
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'results:teacher_dashboard' %}">Enter Results</a>
+              </li>
+            {% endif %}
+            {% if 'DEPT_ADMIN' in user_role_codes or 'TEACHER' in user_role_codes %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'accounts:request_staff_role' %}">Role Requests</a>
               </li>
             {% endif %}
             {% if 'STUDENT' in user_role_codes %}

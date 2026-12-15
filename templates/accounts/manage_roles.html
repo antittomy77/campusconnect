@@ -68,7 +68,7 @@
           <th>Role</th>
           <th>Department</th>
           <th>Status</th>
-          <th>Approved By</th>
+          <th>Reviewed By &amp; Date</th>
           <th class="text-end">Actions</th>
         </tr>
       </thead>
@@ -92,13 +92,24 @@
               </span>
             </td>
             <td class="small text-muted">
-              {% if ra.approved_by %}{{ ra.approved_by.username }}{% else %}-{% endif %}
+              {% if ra.approved_by %}
+                {{ ra.approved_by.username }}
+                {% if ra.approved_at %}<div class="text-muted">{{ ra.approved_at|date:"Y-m-d H:i" }}</div>{% endif %}
+              {% else %}
+                -
+              {% endif %}
             </td>
-            <td class="text-end">
+            <td class="text-end text-nowrap">
               {% if ra.status != 'APPROVED' %}
                 <form method="post" action="{% url 'accounts:approve_role' ra.pk %}" class="d-inline">
                   {% csrf_token %}
                   <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                </form>
+              {% endif %}
+              {% if ra.status == 'PENDING' %}
+                <form method="post" action="{% url 'accounts:reject_role' ra.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
                 </form>
               {% endif %}
               {% if ra.status == 'APPROVED' and not ra.role == 'MAIN_ADMIN' %}

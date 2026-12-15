@@ -265,6 +265,7 @@ def student_results_dashboard_view(request):
 def admin_results_dashboard_view(request):
     dept_filter = request.GET.get('department', '').strip()
     class_filter = request.GET.get('class_division', '').strip()
+    division_filter = request.GET.get('division', '').strip().upper()
     year_filter = request.GET.get('academic_year', '').strip()
     sem_filter = request.GET.get('semester', '').strip()
     subject_filter = request.GET.get('subject', '').strip()
@@ -273,6 +274,7 @@ def admin_results_dashboard_view(request):
         request.user,
         department_id=int(dept_filter) if dept_filter.isdigit() else None,
         class_division_id=int(class_filter) if class_filter.isdigit() else None,
+        division_name=division_filter,
         academic_year=int(year_filter) if year_filter.isdigit() else None,
         semester=int(sem_filter) if sem_filter.isdigit() else None,
         subject_id=int(subject_filter) if subject_filter.isdigit() else None,
@@ -288,6 +290,7 @@ def admin_results_dashboard_view(request):
             'semester_choices': SemesterResult.SEMESTER_CHOICES,
             'dept_filter': dept_filter,
             'class_filter': class_filter,
+            'division_filter': division_filter,
             'year_filter': year_filter,
             'sem_filter': sem_filter,
             'subject_filter': subject_filter,

@@ -47,6 +47,14 @@
 
         <button type="submit" class="btn btn-primary w-100 fw-semibold">Sign In</button>
       </form>
+
+      <hr class="my-3">
+      <div class="text-center small">
+        <div class="text-muted mb-1">Need a staff or faculty account?</div>
+        <a href="{% url 'accounts:register_teacher' %}" class="text-decoration-none me-2">Request Teacher Account</a>
+        &middot;
+        <a href="{% url 'accounts:register_dept_admin' %}" class="text-decoration-none ms-2">Request Dept Admin</a>
+      </div>
     </div>
   </div>
 </div>

@@ -365,6 +365,23 @@ class SemesterResultsTests(TestCase):
         self.assertEqual(dept_resp.status_code, 200)
         self.assertContains(dept_resp, 'CS401')
         self.assertNotContains(dept_resp, 'EC401')
+
+        # Filter by class, division, subject, semester and academic_year
+        filtered_resp = self.client.get(
+            reverse('results:admin_dashboard'),
+            {
+                'class_division': str(self.cse_div_a.pk),
+                'division': 'A',
+                'subject': str(self.subj_os.pk),
+                'semester': '4',
+                'academic_year': '2026',
+            },
+        )
+        self.assertEqual(filtered_resp.status_code, 200)
+        self.assertContains(filtered_resp, 'CS401')
+        no_div_b = self.client.get(reverse('results:admin_dashboard'), {'division': 'B'})
+        self.assertNotContains(no_div_b, '2024CSE001')
+
         self.assertEqual(self.client.get(reverse('results:result_audit', args=[r_ece.pk])).status_code, 403)
         self.assertEqual(self.client.get(reverse('results:result_audit', args=[r_cse.pk])).status_code, 200)
 

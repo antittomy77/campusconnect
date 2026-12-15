@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Account Requests - CampusConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Pending Teacher Account Requests</h1>
+    <p class="text-muted mb-0">
+      {% if 'MAIN_ADMIN' in user_role_codes %}
+        Review pending teacher account requests across all departments.
+      {% else %}
+        Approve or reject teacher account requests for your department.
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'academics:teacher_list' %}" class="btn btn-outline-secondary btn-sm">View Active Teachers</a>
+</div>
+
+<div class="cc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Employee ID / Username</th>
+          <th>Applicant</th>
+          <th>Department</th>
+          <th>Designation &amp; Specialization</th>
+          <th>Requested On</th>
+          <th class="text-end">Decision</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ra in pending_requests %}
+          <tr>
+            <td class="fw-bold">{{ ra.user.username }}</td>
+            <td>
+              <div class="fw-semibold">{{ ra.user.display_name }}</div>
+              <div class="small text-muted">{{ ra.user.email }}</div>
+            </td>
+            <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ ra.department.code }}</span></td>
+            <td class="small">
+              {% if ra.user.teacher_profile %}
+                <div class="fw-semibold">{{ ra.user.teacher_profile.designation }}</div>
+                <div class="text-muted">{{ ra.user.teacher_profile.subject_specialization }}</div>
+              {% else %}
+                <span class="text-muted">Additional role request</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ ra.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{% url 'accounts:dept_approve_teacher_request' ra.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+              </form>
+              <form method="post" action="{% url 'accounts:dept_reject_teacher_request' ra.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No pending teacher requests.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
